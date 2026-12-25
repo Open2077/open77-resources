@@ -237,6 +237,9 @@ local function rowToRecord(row)
     }
 end
 
+-- Set once the CREATE TABLE below has answered. Declared here, above storeLoad, which waits for it.
+local schemaReady = false
+
 -- Returns the record, `false` when the identity has none, or nil, reason when the store failed.
 local function storeLoad(identifier)
     local ready, reason = Open77.database.isReady()
@@ -300,7 +303,6 @@ local function storeUpdate(record, column, value)
     return true
 end
 
-local schemaReady = false
 local schemaQueued, schemaReason = Open77.database.ready(function()
     dbAwait(Open77.database.query, [[
         CREATE TABLE IF NOT EXISTS rp_identity_citizens (

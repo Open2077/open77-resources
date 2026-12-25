@@ -6,7 +6,7 @@ No game, database or resource startup is needed.
 from pathlib import Path
 import unittest
 
-from lupa import LuaRuntime
+from lupa.lua54 import LuaRuntime
 
 ROOT = Path(__file__).resolve().parents[1]
 

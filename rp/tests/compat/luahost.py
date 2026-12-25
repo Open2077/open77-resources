@@ -1,9 +1,10 @@
 """Runs Lua 5.4 chunks for the offline compatibility tests.
 
-Engines, in order: `lupa` when it is installed (the repository's existing test dependency),
-otherwise a `lua54.dll` loaded through ctypes. The DLL comes from `OP77_LUA54_DLL`, else from
-the KeraLua NuGet package cache (`~/.nuget/packages/keralua/*/runtimes/win-x64/native`), which
-a machine that has built the Open77 server already holds. No network and no install step.
+Engines, in order: the Lua 5.4 runtime of `lupa` when it is installed (the repository's existing
+test dependency; its default runtime can be a newer Lua: 5.5 on lupa 2.9), otherwise a
+`lua54.dll` loaded through ctypes. The DLL comes from `OP77_LUA54_DLL`, else from the KeraLua
+NuGet package cache (`~/.nuget/packages/keralua/*/runtimes/win-x64/native`), which a machine
+that has built the Open77 server already holds. No network and no install step.
 `unavailable()` returns why a test should be skipped when neither engine exists.
 """
 import ctypes
@@ -26,7 +27,7 @@ def _dll_path():
 
 def _has_lupa():
     try:
-        import lupa  # noqa: F401
+        from lupa import lua54  # noqa: F401
         return True
     except ImportError:
         return False
@@ -79,7 +80,9 @@ class _CtypesLua:
 
 class _LupaLua:
     def __init__(self):
-        from lupa import LuaRuntime
+        # Not `from lupa import LuaRuntime`: that is Lua 5.5 on lupa 2.9, where a for
+        # loop's variable is constant, and server code that is valid on Open77 does not load.
+        from lupa.lua54 import LuaRuntime
         self.lua = LuaRuntime(unpack_returned_tuples=True)
 
     def execute(self, source, name):
