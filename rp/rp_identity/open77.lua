@@ -1,5 +1,5 @@
 resource "rp_identity"
-version "1.0.0"
+version "1.0.1"
 auto_start true
 
 -- open77_uikit          the registration form (client export `input`)
